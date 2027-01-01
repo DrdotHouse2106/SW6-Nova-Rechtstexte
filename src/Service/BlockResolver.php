@@ -83,6 +83,7 @@ class BlockResolver
         'youtube' => ['YouTube'],
         'whatsapp' => ['WhatsApp'],
         'warenwirtschaft' => ['Warenwirtschaft (z. B. weclapp/ERPNext)'],
+        'kidienstleister' => ['KI-Dienstleister (Verwaltung mit Claude)'],
         'widerrufsformular' => ['Online-Widerrufsformular (Widerrufsbutton)', 'widerrufsbutton'],
         'gebrauchtware' => ['Gebrauchte Waren', 'gebraucht', 'gebrauchtteile'],
         'reparaturen' => ['Reparaturleistungen', 'reparatur'],

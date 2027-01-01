@@ -411,6 +411,10 @@ Deutschland</placeholder>
                     <name>Warenwirtschaft (z. B. weclapp/ERPNext)</name>
                 </option>
                 <option>
+                    <id>kidienstleister</id>
+                    <name>KI-Dienstleister (Verwaltung mit Claude)</name>
+                </option>
+                <option>
                     <id>widerrufsformular</id>
                     <name>Online-Widerrufsformular (Widerrufsbutton)</name>
                 </option>
@@ -620,6 +624,10 @@ Deutschland</placeholder>
                 <option>
                     <id>warenwirtschaft</id>
                     <name>Warenwirtschaft (z. B. weclapp/ERPNext)</name>
+                </option>
+                <option>
+                    <id>kidienstleister</id>
+                    <name>KI-Dienstleister (Verwaltung mit Claude)</name>
                 </option>
                 <option>
                     <id>widerrufsformular</id>

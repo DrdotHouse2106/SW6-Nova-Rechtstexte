@@ -27,5 +27,14 @@
             </call>
             <tag name="kernel.event_subscriber"/>
         </service>
+
+        <service id="Nova\Rechtstexte\Subscriber\LegalMailSubscriber">
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument type="service" id="Nova\Rechtstexte\Subscriber\LegalPlaceholderSubscriber"/>
+            <argument type="service" id="Shopware\Core\System\SalesChannel\Context\SalesChannelContextFactory"/>
+            <argument type="service" id="cache.object"/>
+            <argument type="service" id="logger"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
     </services>
 </container>

@@ -118,6 +118,23 @@ Deutschland</placeholder>
         </input-field>
 
         <input-field type="text">
+            <name>accountingProvider</name>
+            <label>[[Buchhaltung]]</label>
+            <label lang="de-DE">[[Buchhaltung]]</label>
+            <placeholder>Muster Software GmbH, Musterstraße 1, 12345 Musterstadt</placeholder>
+            <helpText lang="de-DE">Anbieter Ihrer externen Buchhaltungssoftware mit Anschrift. Ausgefüllt erscheint der Absatz „Buchhaltung und Rechnungen“ in der Datenschutzerklärung. Voraussetzung: Vertrag zur Auftragsverarbeitung mit dem Anbieter.</helpText>
+            <helpText>Provider of your external accounting software with address. If set, the privacy policy shows the matching paragraph (requires a data processing agreement).</helpText>
+        </input-field>
+
+        <input-field type="textarea">
+            <name>accountingNote</name>
+            <label>[[Buchhaltung Hinweis]]</label>
+            <label lang="de-DE">[[Buchhaltung Hinweis]]</label>
+            <helpText lang="de-DE">Optional: Speicherort und Übermittlung in Drittländer durch diesen Anbieter, als ganze Sätze.</helpText>
+            <helpText>Optional: storage location and third-country transfers of this provider, full sentences.</helpText>
+        </input-field>
+
+        <input-field type="text">
             <name>vatId</name>
             <label>[[USt-IdNr]]</label>
             <label lang="de-DE">[[USt-IdNr]]</label>
@@ -678,6 +695,24 @@ Deutschland</placeholder>
             <helpText>Link "Your legal guarantee rights" opening the official EU graphic (Implementing Regulation (EU) 2025/1960, Annex I, German, colour), mandatory for consumer sales since 27.09.2026. Switch off per sales channel for B2B-only shops or shops without sales.</helpText>
             <helpText lang="de-DE">Link „Ihre gesetzlichen Gewährleistungsrechte“, der die amtliche EU-Grafik öffnet (DVO (EU) 2025/1960, Anhang I, deutsch, farbig) – Pflicht beim Verkauf an Verbraucher seit 27.09.2026. Für reine B2B-Shops oder Kanäle ohne Verkauf je Verkaufskanal ausschalten.</helpText>
             <defaultValue>true</defaultValue>
+        </input-field>
+    </card>
+    <card>
+        <title>Order confirmation</title>
+        <title lang="de-DE">Bestellbestätigung</title>
+        <input-field type="bool">
+            <name>mailAttachments</name>
+            <label>Attach withdrawal policy and terms as PDF</label>
+            <label lang="de-DE">Widerrufsbelehrung und AGB als PDF anhängen</label>
+            <helpText lang="de-DE">Erzeugt die PDFs bei jeder Bestellung aus den mitgelieferten Vorlagen „Widerruf Waren“ und „AGB“ mit den Angaben dieses Verkaufskanals. Nur einschalten, wenn der Shop diese Vorlagen auch auf seinen Seiten verwendet. Klappt die Erzeugung nicht, geht die Mail ohne Anhang raus (Eintrag im Protokoll); in der Mailvorlage ist dann „novaRechtstexteAnhang“ nicht gesetzt.</helpText>
+            <helpText>Generates the PDFs from the bundled templates for this sales channel. Only enable if the shop uses these templates on its pages. If generation fails, the mail is sent without them and "novaRechtstexteAnhang" is not set in the mail template.</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+        <input-field type="bool">
+            <name>mailAttachServices</name>
+            <label>Also attach the withdrawal policy for services</label>
+            <label lang="de-DE">Auch die Widerrufsbelehrung für Dienstleistungen anhängen</label>
+            <defaultValue>false</defaultValue>
         </input-field>
     </card>
 </config>

@@ -8,6 +8,7 @@ use Shopware\Core\Content\Cms\SalesChannel\Struct\TextStruct;
 use Nova\Rechtstexte\Service\BlockResolver;
 use Nova\Rechtstexte\Service\ShippingTableRenderer;
 use Psr\Log\LoggerInterface;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -69,15 +70,10 @@ class LegalPlaceholderSubscriber implements EventSubscriberInterface
                             continue;
                         }
                         self::takeRegexErrors();
-                        $map ??= $this->buildMap($event);
+                        $map ??= $this->buildMap($event->getSalesChannelContext(), self::baseUrl($event));
                         if ($tags === null) {
                             // Bausteine plus alle gefüllten Platzhalter: [[wenn Telefax]] … greift, sobald ein Fax eingetragen ist
-                            $tags = $this->blocks->resolve($event->getSalesChannelContext());
-                            foreach ($map as $key => $value) {
-                                if (trim(strip_tags((string) $value)) !== '') {
-                                    $tags[BlockResolver::key($key)] = true;
-                                }
-                            }
+                            $tags = $this->buildTags($event->getSalesChannelContext(), $map);
                         }
                         $content = self::applyConditions(self::expandTemplates($content), $tags);
                         $data->setContent(self::replace(self::number($content), $map));
@@ -93,6 +89,50 @@ class LegalPlaceholderSubscriber implements EventSubscriberInterface
                 }
             }
         }
+    }
+
+    /**
+     * Mitgelieferte Textvorlage (z. B. „AGB“) außerhalb einer Erlebniswelt-Seite fertig aufbereiten, z. B. für den
+     * Mailanhang. Wirft eine Ausnahme statt einen unvollständigen Rechtstext zu liefern.
+     */
+    public function renderTemplate(string $name, SalesChannelContext $context, string $baseUrl): string
+    {
+        self::takeRegexErrors();
+        $map = $this->buildMap($context, $baseUrl);
+        $content = self::applyConditions(self::expandTemplates('[[Vorlage ' . $name . ']]'), $this->buildTags($context, $map));
+        $content = trim(self::replace(self::number($content), $map));
+        $errors = self::takeRegexErrors();
+
+        if ($errors !== [] || mb_strlen(strip_tags($content)) < 500 || str_contains($content, '[[')) {
+            throw new \RuntimeException(\sprintf('Rechtstext „%s“ ist unvollständig. %s', $name, implode(', ', array_unique($errors))));
+        }
+
+        return $content;
+    }
+
+    /**
+     * @param array<string, string> $map
+     *
+     * @return array<string, true>
+     */
+    private function buildTags(SalesChannelContext $context, array $map): array
+    {
+        $tags = $this->blocks->resolve($context);
+        foreach ($map as $key => $value) {
+            if (trim(strip_tags((string) $value)) !== '') {
+                $tags[BlockResolver::key($key)] = true;
+            }
+        }
+
+        return $tags;
+    }
+
+    private static function baseUrl(CmsPageLoadedEvent $event): string
+    {
+        $request = $event->getRequest();
+        $baseUrl = (string) $request->attributes->get('sw-sales-channel-absolute-base-url', '');
+
+        return $baseUrl !== '' ? $baseUrl : $request->getSchemeAndHttpHost();
     }
 
     /**
@@ -293,10 +333,9 @@ class LegalPlaceholderSubscriber implements EventSubscriberInterface
     /**
      * @return array<string, string>
      */
-    private function buildMap(CmsPageLoadedEvent $event): array
+    private function buildMap(SalesChannelContext $context, string $baseUrl): array
     {
-        $scId = $event->getSalesChannelContext()->getSalesChannelId();
-        $request = $event->getRequest();
+        $scId = $context->getSalesChannelId();
 
         $get = fn (string $key): string => trim((string) $this->config->get($key, $scId));
         // „-“ = in diesem Verkaufskanal bewusst leer (ein leeres Feld würde den Wert von „Alle Verkaufskanäle“ erben)
@@ -306,11 +345,7 @@ class LegalPlaceholderSubscriber implements EventSubscriberInterface
             return $value === '-' ? '' : $value;
         };
 
-        $baseUrl = (string) $request->attributes->get('sw-sales-channel-absolute-base-url', '');
-        if ($baseUrl === '') {
-            $baseUrl = $request->getSchemeAndHttpHost();
-        }
-        $host = (string) (parse_url($baseUrl, \PHP_URL_HOST) ?: $request->getHost());
+        $host = (string) parse_url($baseUrl, \PHP_URL_HOST);
         $domain = (string) preg_replace('/^www\./i', '', $host);
 
         $values = [
@@ -328,17 +363,19 @@ class LegalPlaceholderSubscriber implements EventSubscriberInterface
             'widerrufsfunktion' => $cfg('withdrawalUrl'),
             'lieferzeit' => $cfg('deliveryTime'),
             'warenwirtschaft' => $cfg('erpProvider'),
+            'buchhaltung' => $cfg('accountingProvider'),
+            'buchhaltunghinweis' => $cfg('accountingNote'),
             'altteil-frist' => $cfg('oldPartsDays') ?: '14',
             'altteil-erstattungsfrist' => $cfg('oldPartsRefundDays') ?: '30',
         ];
         // Mehrzeilige Felder dürfen HTML enthalten (nur von Admins pflegbar) und werden nicht maskiert
         // Versandkosten: eigener Text, sonst automatisch aus den Versandarten des Verkaufskanals
-        $auto = fn (): string => $this->shipping->render($event->getSalesChannelContext());
+        $auto = fn (): string => $this->shipping->render($context);
         $manual = $cfg('shipping');
         $html = [
             'versandkosten' => $manual !== '' ? $manual : $auto(),
             'versandkostenautomatisch' => $auto(),
-            'lieferländer' => $this->shipping->countries($event->getSalesChannelContext()),
+            'lieferländer' => $this->shipping->countries($context),
             'anschrift' => nl2br(htmlspecialchars($cfg('address'), \ENT_QUOTES | \ENT_HTML5, 'UTF-8'), false),
             'aufsichtsbehoerde' => nl2br($cfg('supervisoryAuthority'), false),
             'schlichtungsstelle' => nl2br($cfg('disputeBody'), false),

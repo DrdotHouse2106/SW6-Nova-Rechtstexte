@@ -1,6 +1,8 @@
 # 1.17.0
 - Privacy policy: new block "KI-Dienstleister (Verwaltung mit Claude)" (`kidienstleister`) for shops that manage orders and enquiries with the AI service Claude. Off by default, can be enabled per sales channel, not detected automatically
 - Privacy policy: the AI search correction now names Anthropic Ireland, Limited (contracting party for customers in the EEA) instead of Anthropic PBC
+- New: **withdrawal policy and terms as PDF attached to the order confirmation** (per sales channel, off by default, optionally also the policy for services). If generation fails the mail is still sent; the mail template variable `novaRechtstexteAnhang` tells whether the PDFs are attached
+- Privacy policy: new paragraph on accounting software, shown only if the field is filled
 
 # 1.16.1
 - Footer "Withdraw from contract" button with fixed colours (white, black text/border) instead of the theme primary colour

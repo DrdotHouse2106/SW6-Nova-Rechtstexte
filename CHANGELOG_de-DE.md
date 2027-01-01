@@ -1,6 +1,8 @@
 # 1.17.0
 - Datenschutz: neuer Baustein „KI-Dienstleister (Verwaltung mit Claude)“ (`kidienstleister`) für Shops, die Bestellungen und Anfragen mit dem KI-Dienst Claude verwalten. Standard aus, je Verkaufskanal unter „Bausteine“ einschaltbar, wird nicht automatisch erkannt
 - Datenschutz: KI-Suchkorrektur nennt als Anbieter jetzt die Anthropic Ireland, Limited (Vertragspartner für Kunden im EWR) statt der Anthropic PBC
+- Neu: **Widerrufsbelehrung und AGB als PDF an der Bestellbestätigung** (Einstellungen „Bestellbestätigung“, je Verkaufskanal, Standard aus; auf Wunsch auch Widerruf für Dienstleistungen). Die PDFs entstehen aus den aktuellen Vorlagen. Schlägt das fehl, geht die Mail trotzdem raus; die Variable `novaRechtstexteAnhang` in der Mailvorlage zeigt, ob die PDFs dabei sind
+- Datenschutz: neuer Absatz „Buchhaltung und Rechnungen“ mit [[Buchhaltung]] und [[Buchhaltung Hinweis]], erscheint nur bei ausgefülltem Feld
 
 # 1.16.1
 - Knopf „Vertrag widerrufen“ in der Fußzeile mit festen Farben (weiß, schwarze Schrift und Rahmen) statt Theme-Primärfarbe – war auf kfz-isolierung.de unsichtbar (Kontrast 1:1)
